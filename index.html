@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Flashcard</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#5f7cff,#7a4ca5);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.card{
+background:white;
+padding:40px;
+border-radius:20px;
+width:420px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+font-size:36px;
+margin-bottom:10px;
+}
+
+#meaning{
+font-size:22px;
+color:#444;
+margin-bottom:20px;
+}
+
+button{
+border:none;
+padding:12px 24px;
+margin:8px;
+border-radius:10px;
+font-size:18px;
+cursor:pointer;
+}
+
+.know{background:#4CAF50;color:white;}
+.dont{background:#f44336;color:white;}
+.back{background:#607D8B;color:white;}
+
+.info{
+margin-top:15px;
+font-size:18px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h1 id="word"></h1>
+<div id="meaning"></div>
+
+<button class="know" onclick="know()">รู้</button>
+<button class="dont" onclick="dont()">ไม่รู้</button>
+<button class="back" onclick="back()">ย้อนกลับ</button>
+
+<div class="info">
+<p id="count"></p>
+<p id="score"></p>
+</div>
+
+</div>
+
+<script>
+
+let words = [
+
+{w:"Access",t:"เข้าถึง"},
+{w:"Appreciate",t:"ชื่นชม"},
+{w:"Attachment",t:"เอกสารแนบ"},
+{w:"Commercial",t:"เกี่ยวกับการค้า"},
+{w:"Contact",t:"ติดต่อ"},
+{w:"Convenient",t:"สะดวก"},
+{w:"Correspondence",t:"การโต้ตอบ"},
+{w:"Deal with",t:"จัดการกับ"},
+{w:"Dialing tone",t:"เสียงการโทรออก"},
+{w:"Distribute",t:"แจกจ่าย"},
+{w:"Engaged",t:"สายไม่ว่าง"},
+{w:"Extension number",t:"เบอร์ต่อภายใน"},
+{w:"Face to face",t:"เผชิญหน้า"},
+{w:"Figure out",t:"คิดแก้ปัญหา"},
+{w:"Formality",t:"ความเป็นทางการ"},
+{w:"Get through",t:"ผ่านสาย"},
+{w:"Inexpensiveness",t:"การมีราคาถูก"},
+{w:"Initial",t:"อักษรย่อ"},
+{w:"Instant message",t:"ข้อความทันที"},
+{w:"Local area",t:"เขตท้องถิ่น"},
+{w:"Make an appointment",t:"นัดหมาย"},
+{w:"Off-peak call",t:"ช่วงเวลาค่าโทรถูก"},
+{w:"Ordinary mail",t:"จดหมายธรรมดา"},
+{w:"Overspend",t:"ใช้จ่ายมากเกินไป"},
+{w:"Productivity",t:"ความสามารถในการผลิต"},
+{w:"Professionally",t:"อย่างมืออาชีพ"},
+{w:"Put someone through",t:"ต่อสายโทรศัพท์"},
+{w:"Recipient",t:"ผู้รับ"},
+{w:"Recognition",t:"การยอมรับ"},
+{w:"Retention",t:"การเก็บรักษา"},
+{w:"Reverse charge call",t:"โทรเก็บเงินปลายทาง"},
+{w:"Salutation",t:"คำทักทาย"},
+{w:"Signature",t:"ลายเซ็น"},
+{w:"Transmit",t:"ส่ง"},
+
+{w:"Animation",t:"แอนิเมชัน"},
+{w:"Audience",t:"ผู้ชม"},
+{w:"Basically",t:"โดยพื้นฐาน"},
+{w:"Behave",t:"ปฏิบัติตัว"},
+{w:"Body language",t:"ภาษากาย"},
+{w:"Briefly",t:"อย่างสั้นๆ"},
+{w:"Collapse",t:"พังทลาย"},
+{w:"Concern with",t:"เกี่ยวข้องกับ"},
+{w:"Considerable",t:"ค่อนข้างมาก"},
+{w:"Conversational",t:"เกี่ยวกับการสนทนา"},
+{w:"Convey",t:"ถ่ายทอด"},
+{w:"Dramatically",t:"อย่างมาก"},
+{w:"Elaborate",t:"อธิบายเพิ่มเติม"},
+{w:"Engage",t:"มีส่วนร่วม"},
+{w:"Etiquette",t:"มารยาท"},
+{w:"Expert",t:"ผู้เชี่ยวชาญ"},
+{w:"Grasp",t:"เข้าใจ"},
+{w:"Maintain",t:"บำรุงรักษา"},
+{w:"Memorize",t:"จดจำ"},
+{w:"Plummet",t:"ตกลงอย่างรวดเร็ว"},
+{w:"Regardless",t:"โดยไม่คำนึงถึง"},
+{w:"Signal",t:"สัญญาณ"},
+{w:"Signpost",t:"ป้ายบอกทาง"},
+{w:"Stabilize",t:"ทำให้เสถียร"},
+{w:"Surround",t:"ล้อมรอบ"},
+{w:"Thought-provoking",t:"ชวนคิด"},
+{w:"Understandable",t:"เข้าใจได้"},
+{w:"Undulated",t:"เป็นลูกคลื่น"},
+{w:"Unique",t:"มีเอกลักษณ์"},
+{w:"Variety",t:"ความหลากหลาย"},
+{w:"Visual aid",t:"สื่อภาพ"}
+
+];
+
+let shuffled = words.sort(()=>Math.random()-0.5);
+
+let i = 0;
+let knowScore = 0;
+let dontScore = 0;
+
+function show(){
+document.getElementById("word").innerText = shuffled[i].w;
+document.getElementById("meaning").innerText = "";
+document.getElementById("count").innerText = "ข้อ "+(i+1)+" / "+shuffled.length;
+document.getElementById("score").innerText =
+"รู้: "+knowScore+" | ไม่รู้: "+dontScore;
+}
+
+function know(){
+knowScore++;
+next();
+}
+
+function dont(){
+dontScore++;
+
+document.getElementById("meaning").innerText = shuffled[i].t;
+
+setTimeout(next,2000);
+}
+
+function next(){
+if(i < shuffled.length-1){
+i++;
+show();
+}else{
+alert("จบแล้ว!\nรู้: "+knowScore+"\nไม่รู้: "+dontScore);
+}
+}
+
+function back(){
+if(i>0){
+i--;
+show();
+}
+}
+
+show();
+
+</script>
+
+</body>
+</html>
